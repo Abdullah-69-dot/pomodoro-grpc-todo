@@ -1,0 +1,82 @@
+syntax = "proto3";
+
+package todo;
+
+// رسالة المهمة
+message Task {
+    int32 id = 1;
+    string title = 2;
+    string description = 3;
+    bool completed = 4;
+    int32 pomodoros_completed = 5;  // عدد البومودورو المكتملة
+    int32 pomodoros_target = 6;     // الهدف من البومودورو
+}
+
+// طلب إضافة مهمة
+message AddTaskRequest {
+    string title = 1;
+    string description = 2;
+    int32 pomodoros_target = 3;     // كم بومودورو تحتاج المهمة
+}
+
+// رد إضافة مهمة
+message AddTaskResponse {
+    Task task = 1;
+}
+
+// طلب الحصول على مهمة
+message GetTaskRequest {
+    int32 id = 1;
+}
+
+// طلب تحديث مهمة
+message UpdateTaskRequest {
+    int32 id = 1;
+    string title = 2;
+    string description = 3;
+    bool completed = 4;
+    int32 pomodoros_target = 5;
+}
+
+// طلب بدء بومودورو
+message StartPomodoroRequest {
+    int32 task_id = 1;
+    int32 duration_minutes = 2;  // مدة البومودورو (افتراضي 25 دقيقة)
+}
+
+// رد بومودورو
+message PomodoroResponse {
+    bool success = 1;
+    string message = 2;
+    int32 pomodoros_completed = 3;
+    int32 pomodoros_remaining = 4;
+}
+
+// طلب حذف مهمة
+message DeleteTaskRequest {
+    int32 id = 1;
+}
+
+// رد عام للعمليات البسيطة
+message StatusResponse {
+    bool success = 1;
+    string message = 2;
+}
+
+// طلب قائمة المهام (فارغ)
+message ListTasksRequest {}
+
+// رد قائمة المهام
+message ListTasksResponse {
+    repeated Task tasks = 1;
+}
+
+// خدمة Todo
+service TodoService {
+    rpc AddTask(AddTaskRequest) returns (AddTaskResponse);
+    rpc GetTask(GetTaskRequest) returns (Task);
+    rpc ListTasks(ListTasksRequest) returns (ListTasksResponse);
+    rpc UpdateTask(UpdateTaskRequest) returns (Task);
+    rpc DeleteTask(DeleteTaskRequest) returns (StatusResponse);
+    rpc StartPomodoro(StartPomodoroRequest) returns (PomodoroResponse);
+}
